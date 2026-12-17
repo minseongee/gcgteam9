@@ -138,6 +138,9 @@
         }
     }
 
+    if (leaveIfOwner()) {
+        return;
+    }
     renderHeader('비교', false);
     renderTabBar('compare');
     render();

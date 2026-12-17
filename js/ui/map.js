@@ -48,6 +48,9 @@
     // 입력: 없음
     // 출력: 없음
     function render() {
+        if (leaveIfOwner()) {
+            return;
+        }
         renderHeader('지도', false);
         renderTabBar('map');
         const pins = Cafes.getMapPins();

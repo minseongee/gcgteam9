@@ -104,6 +104,19 @@ function renderTabBar(current) {
     }
 }
 
+// 역할: 사장 계정이면 사장 관리 화면(owner.html)으로 보낸다
+//       사장은 자기 카페 관리만 하므로, 손님용 화면(홈·검색·카페·메뉴·리뷰 쓰기·비교·추천·지도·마이)의 맨 앞에서 부른다
+// 입력: 없음
+// 출력: 보냈으면 true (부른 화면은 그리기를 멈춘다), 아니면 false
+function leaveIfOwner() {
+    const user = Auth.getCurrentUser();
+    if (user !== null && user.role === 'owner') {
+        location.replace('owner.html');
+        return true;
+    }
+    return false;
+}
+
 // 역할: 주소의 ?id=3 같은 값을 숫자로 읽는다
 // 입력: name - 읽을 이름('id', 'menuId' 등)
 // 출력: 정수, 없거나 정수가 아니면 null

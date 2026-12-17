@@ -1,14 +1,20 @@
 // 로그인·회원가입 화면: 두 모드 전환, 성공하면 ?next= 주소(없으면 마이)로 이동 (login.html?next=mypage.html)
-// 부르는 기능 함수: Account.login, Account.signup
+// 사장 계정은 ?next=와 상관없이 사장 관리 화면(owner.html)으로 이동
+// 부르는 기능 함수: Account.login, Account.signup, Auth.getCurrentUser
 
 (function () {
     const app = document.getElementById('app');
     let mode = 'login';   // 'login' | 'signup'
 
-    // 역할: 로그인 뒤 갈 주소를 고른다. 다른 사이트로 빠져나가지 않게 'xxx.html?…' 모양만 허용
+    // 역할: 로그인 뒤 갈 주소를 고른다. 사장이면 사장 관리 화면,
+    //       아니면 ?next= 주소 (다른 사이트로 빠져나가지 않게 'xxx.html?…' 모양만 허용)
     // 입력: 없음
     // 출력: 이동할 주소 문자열
     function nextUrl() {
+        const user = Auth.getCurrentUser();
+        if (user !== null && user.role === 'owner') {
+            return 'owner.html';
+        }
         const next = new URLSearchParams(location.search).get('next');
         if (next !== null && /^[a-z]+\.html(\?[A-Za-z0-9=&%._-]*)?$/.test(next)) {
             return next;

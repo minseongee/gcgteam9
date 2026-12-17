@@ -183,6 +183,9 @@
     // 입력: 없음
     // 출력: 없음
     function render() {
+        if (leaveIfOwner()) {
+            return;
+        }
         const header = renderHeader('메뉴 상세', true);
         renderTabBar('home');
         try {

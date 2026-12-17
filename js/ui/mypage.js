@@ -1,5 +1,5 @@
-// 마이 화면: 내 정보, 사장이면 '내 카페 관리', 즐겨찾기 / 내 리뷰 탭, 로그아웃
-// 부르는 기능 함수: Auth.getCurrentUser, Account.getFavorites, Account.getMyCafe, Account.logout,
+// 마이 화면: 내 정보, 즐겨찾기 / 내 리뷰 탭, 로그아웃 (사장 계정은 사장 관리 화면으로 보냄)
+// 부르는 기능 함수: Auth.getCurrentUser, Account.getFavorites, Account.logout,
 //                   Reviews.getMyReviews, Reviews.deleteReview
 
 (function () {
@@ -114,7 +114,7 @@
         }
     }
 
-    // 역할: 내 정보 상자(첫 글자 동그라미, 닉네임, 역할)를 만든다
+    // 역할: 내 정보 상자(첫 글자 동그라미, 닉네임, '일반 회원')를 만든다
     // 입력: user - Auth.getCurrentUser 결과
     // 출력: <section> 요소
     function makeProfile(user) {
@@ -122,24 +122,18 @@
         profile.appendChild(el('span', 'my-avatar', user.nickname.charAt(0)));
         const text = el('span', 'list-main');
         text.appendChild(el('span', 'my-nickname', user.nickname));
-        let role = '일반 회원';
-        if (user.role === 'owner') {
-            role = '카페 사장';
-            try {
-                role = role + ' · ' + Account.getMyCafe().name;
-            } catch (e) {
-                role = '카페 사장 (관리할 카페 없음)';
-            }
-        }
-        text.appendChild(el('span', 'muted my-role', role));
+        text.appendChild(el('span', 'muted my-role', '일반 회원'));
         profile.appendChild(text);
         return profile;
     }
 
-    // 역할: 화면 전체를 그린다. 로그인 안 했으면 로그인 화면으로 보낸다
+    // 역할: 화면 전체를 그린다. 로그인 안 했으면 로그인 화면으로, 사장이면 사장 관리 화면으로 보낸다
     // 입력: 없음
     // 출력: 없음
     function render() {
+        if (leaveIfOwner()) {
+            return;
+        }
         const user = Auth.getCurrentUser();
         if (user === null) {
             location.replace('login.html?next=mypage.html');
@@ -158,16 +152,6 @@
         header.appendChild(actions);
 
         app.appendChild(makeProfile(user));
-        if (user.role === 'owner') {
-            const banner = el('a', 'banner');
-            banner.href = 'owner.html';
-            const text = el('span', 'banner-text');
-            text.appendChild(el('span', 'banner-title', '내 카페 관리'));
-            text.appendChild(el('span', 'banner-sub', '카페 정보와 메뉴·가격을 고칠 수 있어요'));
-            banner.appendChild(text);
-            banner.appendChild(icon('arrow', 20));
-            app.appendChild(banner);
-        }
 
         const tabs = el('div', 'underline-tabs');
         const favTab = el('button', 'is-selected');

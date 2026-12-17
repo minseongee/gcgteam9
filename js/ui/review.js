@@ -138,6 +138,9 @@
     // 입력: 없음
     // 출력: 없음
     function render() {
+        if (leaveIfOwner()) {
+            return;
+        }
         renderHeader('리뷰 쓰기', true);
         renderTabBar('home');
         if (Auth.getCurrentUser() === null) {

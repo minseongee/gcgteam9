@@ -133,6 +133,9 @@
     // 입력: 없음
     // 출력: 없음
     function render() {
+        if (leaveIfOwner()) {
+            return;
+        }
         renderHeader('추천', false);
         renderTabBar('recommend');
         types = Cafes.getMenuTypes();

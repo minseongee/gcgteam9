@@ -134,6 +134,9 @@
     // 입력: 없음
     // 출력: 없음
     function render() {
+        if (leaveIfOwner()) {
+            return;
+        }
         const header = renderHeader('교내 카페', false);
         header.querySelector('.page-title').classList.add('home-brand');
         renderTabBar('home');

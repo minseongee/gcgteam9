@@ -193,6 +193,9 @@
     // 입력: 없음
     // 출력: 없음
     function render() {
+        if (leaveIfOwner()) {
+            return;
+        }
         const header = renderHeader('', true);
         header.classList.add('search-header');
         const label = el('label', 'sr-only', '검색어');

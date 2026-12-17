@@ -1,6 +1,8 @@
 // 사장 관리 화면: 카페 정보 수정, 메뉴 가격 변경, 메뉴 이름·타입 수정과 삭제, 새 메뉴 추가 (사장 계정만)
+// 사장은 이 화면만 쓴다: 손님용 화면은 leaveIfOwner로 여기로 돌아오므로 하단 탭·뒤로 버튼 없이 로그아웃만 둔다
 // 부르는 기능 함수: Auth.getCurrentUser, Account.getMyCafe, Cafes.getCafe, Cafes.getMenuTypes,
-//                   Account.updateCafe, Account.updatePrice, Account.updateMenu, Account.deleteMenu, Account.addMenu
+//                   Account.updateCafe, Account.updatePrice, Account.updateMenu, Account.deleteMenu, Account.addMenu,
+//                   Account.logout
 
 (function () {
     const app = document.getElementById('app');
@@ -25,7 +27,7 @@
     // 입력: 없음
     // 출력: 없음
     function renderTitle() {
-        header.querySelector('.header-title').textContent = '내 카페 관리 · ' + cafe.name;
+        header.querySelector('.page-title').textContent = '내 카페 관리 · ' + cafe.name;
     }
 
     // 역할: 카페 정보 입력칸(이름·위치 설명·영업시간)과 저장 버튼을 그린다
@@ -250,12 +252,26 @@
         app.appendChild(section);
     }
 
+    // 역할: 위쪽 바 오른쪽에 로그아웃 버튼을 붙인다 (사장은 마이 화면을 안 쓰므로 여기서 로그아웃)
+    // 입력: 없음
+    // 출력: 없음
+    function renderLogout() {
+        const actions = el('div', 'header-actions');
+        const logout = el('button', 'my-logout', '로그아웃');
+        logout.type = 'button';
+        logout.addEventListener('click', function () {
+            Account.logout();
+            location.replace('index.html');
+        });
+        actions.appendChild(logout);
+        header.appendChild(actions);
+    }
+
     // 역할: 화면 전체를 그린다. 로그인 안 했으면 로그인 화면, 사장이 아니면 안내 후 홈으로
     // 입력: 없음
     // 출력: 없음
     function render() {
-        header = renderHeader('내 카페 관리', true);
-        renderTabBar('my');
+        header = renderHeader('내 카페 관리', false);
         const user = Auth.getCurrentUser();
         if (user === null) {
             location.replace(loginUrl());
@@ -266,6 +282,7 @@
             location.replace('index.html');
             return;
         }
+        renderLogout();
         try {
             cafe = Account.getMyCafe();
             renderTitle();
