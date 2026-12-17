@@ -173,6 +173,32 @@ const Account = {
         return Cafes.getCafe(cafeId).cafe;
     },
 
+    // 역할: 지도에서 찍은 자리로 카페 위치(위도·경도)를 고친다
+    //       x, y는 지도 이미지 위 위치(%, 0~100)이고, Cafes.getMapPins 변환식을 거꾸로 써서 위도·경도로 바꾼다
+    //       저장할 때 locationEdited를 true로 두어, 페이지를 다시 열어도 data.js 값으로 되돌아가지 않게 한다
+    // 입력: cafeId - 카페 id, x - 왼쪽에서부터 %, y - 위쪽에서부터 %
+    // 출력: 수정된 CafeItem
+    // 오류: '로그인이 필요합니다' / '카페를 찾을 수 없습니다' / '이 카페를 관리할 권한이 없습니다'
+    //       x, y가 숫자가 아니거나 0~100 밖이면 '지도 안쪽을 눌러 위치를 정해 주세요'
+    updateLocation: function (cafeId, x, y) {
+        Auth.requireOwnerOf(cafeId);
+        if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 100 || y < 0 || y > 100) {
+            throw new Error('지도 안쪽을 눌러 위치를 정해 주세요');
+        }
+        const topLeft = MAP_BOUNDS.topLeft;
+        const bottomRight = MAP_BOUNDS.bottomRight;
+        const cafes = DataStore.load('cafes');
+        for (let i = 0; i < cafes.length; i++) {
+            if (cafes[i].id === cafeId) {
+                cafes[i].lng = topLeft.lng + x / 100 * (bottomRight.lng - topLeft.lng);
+                cafes[i].lat = topLeft.lat - y / 100 * (topLeft.lat - bottomRight.lat);
+                cafes[i].locationEdited = true;
+            }
+        }
+        DataStore.save('cafes', cafes);
+        return Cafes.getCafe(cafeId).cafe;
+    },
+
     // 역할: 내 카페에 메뉴를 추가한다
     // 입력: cafeId - 카페 id, menu - { name, typeId, price, options }
     //       name은 앞뒤 공백을 잘라 저장, options가 문자열이 아니면 ''

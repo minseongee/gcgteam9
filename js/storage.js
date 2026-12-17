@@ -48,7 +48,8 @@ const DataStore = {
     oldLocationTexts: { 2: '생활관', 5: '경북대 인근' },
 
     // 역할: 저장된 카페의 위도·경도(lat, lng)와 교내/근처(area)를 data.js 값으로 다시 맞춘다
-    //       이 셋은 data.js에서만 정하고 어떤 기능도 고치지 않으므로, data.js를 고치면 바로 지도·목록에 반영되게 한다
+    //       data.js를 고치면 바로 지도·목록에 반영되게 한다
+    //       단, 사장이 지도에서 위치를 찍은 카페(locationEdited가 true)는 위도·경도를 그대로 둔다 (area는 맞춤)
     //       위치 설명은 oldLocationTexts의 예전 기본값 그대로일 때만 새 값으로 바꾼다
     //       (사장이 고친 이름·위치 설명·영업시간은 그대로 둔다)
     // 입력: 없음
@@ -59,8 +60,10 @@ const DataStore = {
         for (let i = 0; i < cafes.length; i++) {
             for (let k = 0; k < SEED_DATA.cafes.length; k++) {
                 if (SEED_DATA.cafes[k].id === cafes[i].id) {
-                    cafes[i].lat = SEED_DATA.cafes[k].lat;
-                    cafes[i].lng = SEED_DATA.cafes[k].lng;
+                    if (cafes[i].locationEdited !== true) {
+                        cafes[i].lat = SEED_DATA.cafes[k].lat;
+                        cafes[i].lng = SEED_DATA.cafes[k].lng;
+                    }
                     cafes[i].area = SEED_DATA.cafes[k].area;
                     // 위치 설명은 사장이 고칠 수 있으므로, 예전 기본값 그대로일 때만 새 값으로 바꾼다
                     if (cafes[i].locationText === DataStore.oldLocationTexts[cafes[i].id]) {

@@ -932,6 +932,53 @@
         }, '메뉴를 찾을 수 없습니다');
     });
 
+    // ───────── D. Account (사장 지도 위치) ─────────
+
+    add(138, 'Account.updateLocation', function () {
+        withMap({ lat: 0, lng: 0 }, function () {
+            loginAs('ownera');
+            same(Account.updateLocation(1, 25, 75).name, '카페 A', '돌려준 카페');
+            same(Cafes.getMapPins(), [{ cafeId: 1, name: '카페 A', area: 'campus', x: 25, y: 75 }], '핀');
+            same(Cafes.getMapLinks(1).view, 'https://map.kakao.com/link/map/' + encodeURIComponent('카페 A') + ',35.25,128.25', '카카오맵 링크');
+        });
+    });
+    add(139, 'Account.updateLocation', function () {
+        withMap({ lat: 0, lng: 0 }, function () {
+            loginAs('ownera');
+            Account.updateLocation(1, 25, 75);
+            DataStore.init();   // 페이지를 다시 연 것처럼 data.js 위치로 다시 맞추기
+            same(Cafes.getMapPins(), [{ cafeId: 1, name: '카페 A', area: 'campus', x: 25, y: 75 }], '다시 연 뒤 핀');
+            const cafes = DataStore.load('cafes');
+            same([cafes[1].lat, cafes[1].lng, cafes[1].locationEdited], [0, 0, undefined], '카페 B는 data.js 값 그대로');
+        });
+    });
+    add(140, 'Account.updateLocation', function () {
+        loginAs('ownera');
+        throws(function () {
+            Account.updateLocation(1, 101, 50);
+        }, '지도 안쪽을 눌러 위치를 정해 주세요');
+        throws(function () {
+            Account.updateLocation(1, NaN, 50);
+        }, '지도 안쪽을 눌러 위치를 정해 주세요');
+    });
+    add(141, 'Account.updateLocation', function () {
+        loginAs('ownerb');
+        throws(function () {
+            Account.updateLocation(1, 50, 50);
+        }, '이 카페를 관리할 권한이 없습니다');
+    });
+    add(142, 'Account.updateLocation', function () {
+        loginAs('sample1');
+        throws(function () {
+            Account.updateLocation(1, 50, 50);
+        }, '이 카페를 관리할 권한이 없습니다');
+    });
+    add(143, 'Account.updateLocation', function () {
+        throws(function () {
+            Account.updateLocation(1, 50, 50);
+        }, '로그인이 필요합니다');
+    });
+
     // ───────── 테스트 전용 데이터 ─────────
 
     // 처음 만든 예시 데이터. 아래 기대값은 모두 이 데이터 기준이다.

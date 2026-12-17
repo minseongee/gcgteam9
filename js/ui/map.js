@@ -6,23 +6,6 @@
     const MAP_IMAGE = 'img/campus-map.png';
     let currentArea = 'all';
 
-    // 역할: 핀 모양 SVG를 만든다 (교내는 꽉 찬 색, 근처는 테두리만). 고정 문자열이라 사용자 글자가 섞이지 않음
-    // 입력: area - 'campus' | 'nearby'
-    // 출력: <span> 요소
-    function makePinShape(area) {
-        const shape = el('span', 'map-pin-shape');
-        shape.setAttribute('aria-hidden', 'true');
-        const path = 'M15 35s-13-11-13-21a13 13 0 0 1 26 0c0 10-13 21-13 21z';
-        if (area === 'campus') {
-            shape.innerHTML = '<svg width="30" height="36" viewBox="0 0 30 36"><path d="' + path + '" fill="#6B3B1F"/>'
-                + '<circle cx="15" cy="14" r="5" fill="#FFFFFF"/></svg>';
-        } else {
-            shape.innerHTML = '<svg width="30" height="36" viewBox="0 0 30 36"><path d="' + path + '" fill="#FFFFFF"'
-                + ' stroke="#6B3B1F" stroke-width="2"/><circle cx="15" cy="14" r="5" fill="#6B3B1F"/></svg>';
-        }
-        return shape;
-    }
-
     // 역할: 지도 위 핀들을 지금 고른 위치(전체·교내·근처)에 맞게 다시 그린다
     // 입력: layer - 핀을 올릴 자리, pins - Cafes.getMapPins 결과
     // 출력: 없음

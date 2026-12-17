@@ -33,7 +33,7 @@
   | `js/reviews.js` | `Reviews` |
   | `js/compare.js` | `Compare` |
   | `js/account.js` | `Account` |
-  | `js/ui/common.js` | 화면 도우미 함수: `el`, `icon`, `renderHeader`, `renderTabBar`, `getQueryNumber`, `showMessage`, `showError`, `showNotice`, `formatPrice`, `formatRating`, `formatStars`, `areaBadge`, `loginUrl` |
+  | `js/ui/common.js` | 화면 도우미 함수: `el`, `icon`, `renderHeader`, `renderTabBar`, `leaveIfOwner`, `getQueryNumber`, `showMessage`, `showError`, `showNotice`, `formatPrice`, `formatRating`, `formatStars`, `areaBadge`, `makePinShape`, `loginUrl`, `cafePhoto` |
   | `js/ui/<화면이름>.js` | 전역 이름 없음. 파일 전체를 `(function () { … })();`로 감싸 안의 변수·함수가 밖으로 나가지 않게 함 |
   | `js/mock/*.mock.js` | 진짜 모듈과 같은 이름(`Auth`, `Cafes`, `Reviews`, `Compare`, `Account`). 화면 개발용 가짜라 진짜 모듈 **대신** 불러옴(함께 불러오면 이름이 겹쳐 오류) |
   | `js/test/run-tests.js` | 전역 이름 없음. 파일 전체를 `(function () { … })();`로 감쌈. html에서 불러오지 않고 F12 콘솔에 붙여 넣어 실행 |
@@ -113,7 +113,7 @@ Auth (로그인·권한)    DataStore (읽기·쓰기 창구)
 ## 7. 화면 규칙 (모바일 우선)
 
 - 휴대폰 폭(360~430px) 기준으로 **한 줄 세로 배치 하나만** 만듭니다. PC에서는 본문을 `max-width: 480px; margin: 0 auto;`로 가운데에 보여 줍니다.
-- 모든 화면 아래에 **하단 탭 5개**: 홈 · 지도 · 비교 · 추천 · 마이
+- 모든 화면 아래에 **하단 탭 5개**: 홈 · 지도 · 비교 · 추천 · 마이 (사장 관리 화면만 예외: 사장은 이 화면만 쓰므로 탭 없이 로그아웃 버튼)
 - 버튼·칩·링크처럼 누르는 것은 **높이 44px 이상**
 - 넓은 표(비교표)는 가로 스크롤 상자(`overflow-x: auto`)에 넣습니다.
 - 색과 글꼴 (디자인 캔버스 목업과 같게):
@@ -169,7 +169,7 @@ AI가 범위 밖 기능을 먼저 만들지 않도록 합니다.
 | 우선순위 | 기능 |
 | --- | --- |
 | P0 (필수) | 카페·메뉴 검색(타입 필터, 정렬), 카페·메뉴 상세, 회원가입·로그인, 리뷰 작성(별점·한줄평·평가 버튼), 평가 집계, 같은 타입 비교표, 조건 추천, 사장 메뉴 추가·가격 변경·이름·타입 수정·삭제, 모바일 우선 화면 |
-| P1 (4주차까지) | 지도(이미지 위 카페 핀 → 카페 상세), 카카오맵 지도 보기 링크, 즐겨찾기, 사장 카페 정보 수정, 내 리뷰 수정·삭제 |
+| P1 (4주차까지) | 지도(이미지 위 카페 핀 → 카페 상세), 카카오맵 지도 보기 링크, 즐겨찾기, 사장 카페 정보 수정, 사장 지도 위치 찍기, 내 리뷰 수정·삭제 |
 | P2 (여유 있을 때만) | 메뉴·가격 수정 요청과 검수, 공지사항, 현위치 표시 |
 
 ## 10. AI에게 일을 시킬 때

@@ -54,6 +54,12 @@ const Account = {
         return cafe;
     },
 
+    // 역할: 카페 위치 수정 (가짜: 저장 안 함) / 입력: cafeId, x, y (%) / 출력: CafeItem
+    // 오류: '카페를 찾을 수 없습니다'
+    updateLocation: function (cafeId, x, y) {
+        return Cafes.getCafe(cafeId).cafe;
+    },
+
     // 역할: 메뉴 추가 (가짜: 저장 안 함) / 입력: cafeId, menu { name, typeId, price, options }
     // 출력: 받은 값으로 만든 새 MenuItem (리뷰 없음) / 오류: '카페를 찾을 수 없습니다'
     addMenu: function (cafeId, menu) {

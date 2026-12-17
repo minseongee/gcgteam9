@@ -1,14 +1,16 @@
-// 사장 관리 화면: 카페 정보 수정, 메뉴 가격 변경, 메뉴 이름·타입 수정과 삭제, 새 메뉴 추가 (사장 계정만)
+// 사장 관리 화면: 카페 정보 수정, 지도 위치 찍기, 메뉴 가격 변경, 메뉴 이름·타입 수정과 삭제, 새 메뉴 추가 (사장 계정만)
 // 사장은 이 화면만 쓴다: 손님용 화면은 leaveIfOwner로 여기로 돌아오므로 하단 탭·뒤로 버튼 없이 로그아웃만 둔다
-// 부르는 기능 함수: Auth.getCurrentUser, Account.getMyCafe, Cafes.getCafe, Cafes.getMenuTypes,
-//                   Account.updateCafe, Account.updatePrice, Account.updateMenu, Account.deleteMenu, Account.addMenu,
-//                   Account.logout
+// 부르는 기능 함수: Auth.getCurrentUser, Account.getMyCafe, Cafes.getCafe, Cafes.getMenuTypes, Cafes.getMapPins,
+//                   Account.updateCafe, Account.updateLocation, Account.updatePrice, Account.updateMenu,
+//                   Account.deleteMenu, Account.addMenu, Account.logout
 
 (function () {
     const app = document.getElementById('app');
+    const MAP_IMAGE = 'img/campus-map.png';
     let cafe = null;
     let header = null;
     let menuBox = null;
+    let pinLabel = null;   // 지도 위 내 카페 핀의 이름표 (카페 이름을 바꾸면 같이 바꿈)
 
     // 역할: 이름표 + 입력칸 하나를 만든다
     // 입력: labelText - 이름표, type - input type, value - 처음 값, placeholder - 안내 글자
@@ -28,6 +30,9 @@
     // 출력: 없음
     function renderTitle() {
         header.querySelector('.page-title').textContent = '내 카페 관리 · ' + cafe.name;
+        if (pinLabel !== null) {
+            pinLabel.textContent = cafe.name;
+        }
     }
 
     // 역할: 카페 정보 입력칸(이름·위치 설명·영업시간)과 저장 버튼을 그린다
@@ -61,6 +66,116 @@
         });
         section.appendChild(save);
         app.appendChild(section);
+    }
+
+    // 역할: 지도 위치 칸을 그린다. 지도를 누르면 그 자리로 핀이 옮겨지고(아직 저장 안 함),
+    //       '위치 저장'을 눌러야 Account.updateLocation으로 저장한다. '되돌리기'는 저장된 자리로 핀을 돌려놓는다
+    // 입력: 없음
+    // 출력: 없음
+    function renderLocation() {
+        const section = el('section', 'section');
+        section.appendChild(el('h2', 'owner-title', '지도 위치'));
+        const hint = el('p', 'muted small', '지도에서 카페 자리를 누른 뒤 위치 저장을 눌러 주세요.');
+        section.appendChild(hint);
+
+        // 지금 저장된 자리 (지도 밖이거나 아직 없으면 null)
+        let saved = null;
+        const pins = Cafes.getMapPins();
+        for (let i = 0; i < pins.length; i++) {
+            if (pins[i].cafeId === cafe.id) {
+                saved = { x: pins[i].x, y: pins[i].y };
+            }
+        }
+        let draft = saved;
+        let canPick = true;   // 지도 그림을 못 불러오면 false (누른 자리를 위치로 바꿀 수 없음)
+
+        const scroller = el('div', 'map-scroll owner-map-scroll');
+        const canvas = el('div', 'map-canvas owner-map-canvas');
+        const image = el('img', 'map-image');
+        image.alt = '캠퍼스 지도';
+        const layer = el('div', 'map-layer owner-map-layer');
+        const pin = el('span', 'map-pin owner-map-pin');
+        pin.appendChild(makePinShape(cafe.area));
+        pinLabel = el('span', 'map-pin-label', cafe.name);
+        pin.appendChild(pinLabel);
+        layer.appendChild(pin);
+        canvas.appendChild(image);
+        canvas.appendChild(layer);
+        scroller.appendChild(canvas);
+        section.appendChild(scroller);
+
+        const actions = el('div', 'owner-edit-actions owner-map-actions');
+        const undo = el('button', 'btn btn-outline', '되돌리기');
+        undo.type = 'button';
+        const save = el('button', 'btn btn-primary', '위치 저장');
+        save.type = 'button';
+        actions.appendChild(undo);
+        actions.appendChild(save);
+        section.appendChild(actions);
+        app.appendChild(section);
+
+        // 역할: 핀을 draft 자리에 놓고, 저장된 자리와 다를 때만 버튼을 켠다
+        // 입력: 없음
+        // 출력: 없음
+        function showPin() {
+            pin.hidden = draft === null;
+            if (draft !== null) {
+                pin.style.left = draft.x + '%';
+                pin.style.top = draft.y + '%';
+            }
+            const changed = draft !== saved;
+            save.disabled = !changed;
+            undo.disabled = !changed;
+        }
+
+        canvas.addEventListener('click', function (event) {
+            if (!canPick) {
+                return;
+            }
+            const rect = canvas.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width * 100;
+            const y = (event.clientY - rect.top) / rect.height * 100;
+            if (x < 0 || x > 100 || y < 0 || y > 100) {
+                return;
+            }
+            draft = { x: x, y: y };
+            showPin();
+        });
+        undo.addEventListener('click', function () {
+            draft = saved;
+            showPin();
+        });
+        save.addEventListener('click', function () {
+            try {
+                Account.updateLocation(cafe.id, draft.x, draft.y);
+                saved = draft;
+                showPin();
+                showNotice('지도 위치를 저장했어요');
+            } catch (e) {
+                showError(e.message);
+            }
+        });
+
+        // 지도 그림이 없으면 누른 자리를 위치로 바꿀 수 없으므로 고르기를 막는다
+        image.addEventListener('error', function () {
+            canvas.replaceChild(el('div', 'map-placeholder', '지도 이미지 준비 중'), image);
+            layer.remove();
+            canPick = false;
+            hint.textContent = '지도 이미지가 없어 위치를 고를 수 없어요.';
+            draft = saved;
+            showPin();
+            save.disabled = true;
+            undo.disabled = true;
+        });
+        // 지도가 열리면 저장된 핀(없으면 지도 가운데)이 먼저 보이게 스크롤을 옮긴다
+        image.addEventListener('load', function () {
+            const x = saved === null ? 50 : saved.x;
+            const y = saved === null ? 50 : saved.y;
+            scroller.scrollLeft = canvas.offsetWidth * x / 100 - scroller.clientWidth / 2;
+            scroller.scrollTop = canvas.offsetHeight * y / 100 - scroller.clientHeight / 2;
+        });
+        image.src = MAP_IMAGE;
+        showPin();
     }
 
     // 역할: 메뉴 타입 고르는 select를 만든다 (메뉴 추가 폼, 메뉴 수정 칸에서 같이 씀)
@@ -287,6 +402,7 @@
             cafe = Account.getMyCafe();
             renderTitle();
             renderCafeInfo();
+            renderLocation();
 
             const section = el('section', 'section');
             const head = el('div', 'row-between');

@@ -209,6 +209,24 @@ function areaBadge(area) {
     return el('span', 'badge badge-nearby', '근처');
 }
 
+// 역할: 지도 핀 모양 SVG를 만든다 (교내는 꽉 찬 색, 근처는 테두리만). 지도 화면과 사장 관리 화면이 같이 씀
+//       고정 문자열이라 사용자 글자가 섞이지 않음
+// 입력: area - 'campus' | 'nearby'
+// 출력: <span> 요소
+function makePinShape(area) {
+    const shape = el('span', 'map-pin-shape');
+    shape.setAttribute('aria-hidden', 'true');
+    const path = 'M15 35s-13-11-13-21a13 13 0 0 1 26 0c0 10-13 21-13 21z';
+    if (area === 'campus') {
+        shape.innerHTML = '<svg width="30" height="36" viewBox="0 0 30 36"><path d="' + path + '" fill="#6B3B1F"/>'
+            + '<circle cx="15" cy="14" r="5" fill="#FFFFFF"/></svg>';
+    } else {
+        shape.innerHTML = '<svg width="30" height="36" viewBox="0 0 30 36"><path d="' + path + '" fill="#FFFFFF"'
+            + ' stroke="#6B3B1F" stroke-width="2"/><circle cx="15" cy="14" r="5" fill="#6B3B1F"/></svg>';
+    }
+    return shape;
+}
+
 // 역할: 로그인 화면 주소를 만든다. 로그인 후 지금 화면으로 돌아오게 ?next=에 현재 주소를 담는다
 // 입력: 없음
 // 출력: 'login.html?next=…' 문자열

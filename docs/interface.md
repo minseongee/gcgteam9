@@ -116,6 +116,7 @@
 | `Account.getFavorites()` (P1) | 없음 | `{ cafes: CafeItem[], menus: MenuItem[] }` | 회원 |
 | `Account.getMyCafe()` | 없음 | 로그인한 사장의 카페 `CafeItem` | 사장 |
 | `Account.updateCafe(cafeId, info)` (P1) | `info`: `{ name, locationText, openHours }`. `name`은 앞뒤 공백을 지운 뒤 1자 이상(비면 오류), `locationText`·`openHours`는 비어도 됨 | 수정된 `CafeItem` | 사장, 본인 카페만 |
+| `Account.updateLocation(cafeId, x, y)` (P1) | `x`, `y`: 지도 이미지 위 위치(%, 0~100). `getMapPins` 변환식을 거꾸로 써서 `lat`, `lng`로 바꾸고 `locationEdited: true`로 저장 | 수정된 `CafeItem` | 사장, 본인 카페만 |
 | `Account.addMenu(cafeId, menu)` | `menu`: `{ name, typeId, price, options }` | 새 `MenuItem` | 사장, 본인 카페만 |
 | `Account.updatePrice(menuId, price)` | `price`: 0보다 큰 정수 | 수정된 `MenuItem` | 사장, 본인 카페 메뉴만 |
 | `Account.updateMenu(menuId, info)` | `info`: `{ name, typeId }`. `name`은 앞뒤 공백을 지운 뒤 1자 이상, `typeId`는 있는 메뉴 타입 id | 수정된 `MenuItem` | 사장, 본인 카페 메뉴만 |
@@ -173,6 +174,7 @@
 | 닉네임 길이 | `닉네임은 1~10자로 정해 주세요` |
 | 아이디 중복 | `이미 사용 중인 아이디입니다` |
 | 로그인 실패 | `아이디 또는 비밀번호가 맞지 않습니다` |
+| 사장 지도 위치가 지도 밖(0~100 % 밖)이거나 숫자가 아님 | `지도 안쪽을 눌러 위치를 정해 주세요` |
 | 가격 형식 | `가격은 0보다 큰 숫자로 써 주세요` |
 | 메뉴 이름 없음 | `메뉴 이름을 입력해 주세요` |
 | 카페 이름 없음 | `카페 이름을 입력해 주세요` |
@@ -194,6 +196,6 @@
 | 지도 `map.html` | `Cafes.getMapPins` |
 | 로그인 `login.html` | `Account.login`, `Account.signup` |
 | 마이 `mypage.html` | `Auth.getCurrentUser`, `Account.getFavorites`, `Reviews.getMyReviews`, `Reviews.deleteReview`, `Account.logout` |
-| 사장 관리 `owner.html` | `Auth.getCurrentUser`, `Account.getMyCafe`, `Cafes.getCafe`, `Cafes.getMenuTypes`, `Account.updateCafe`, `Account.addMenu`, `Account.updatePrice`, `Account.updateMenu`, `Account.deleteMenu`, `Account.logout` |
+| 사장 관리 `owner.html` | `Auth.getCurrentUser`, `Account.getMyCafe`, `Cafes.getCafe`, `Cafes.getMenuTypes`, `Cafes.getMapPins`, `Account.updateCafe`, `Account.updateLocation`, `Account.addMenu`, `Account.updatePrice`, `Account.updateMenu`, `Account.deleteMenu`, `Account.logout` |
 
 - 사장 계정은 자기 카페 관리만 합니다. 로그인하면 바로 `owner.html`로 가고, 손님용 화면(홈·검색·카페·메뉴·리뷰 쓰기·비교·추천·지도·마이)을 열면 `leaveIfOwner()`(`js/ui/common.js`)가 `owner.html`로 돌려보냅니다. 사장 관리 화면에는 하단 탭이 없고 오른쪽 위에 로그아웃 버튼이 있습니다.
