@@ -28,7 +28,7 @@ const SEED_DATA = {
           lat: 35.88880352, lng: 128.61166015, openHours: '영업시간 확인 중',
           photo: 'img/cafes/cafe-1.jpg' },    // TODO: 영업시간 (위도·경도는 카카오맵 기준)
         { id: 2, ownerId: 2, name: '생활관 카페', area: 'campus', locationText: '생활관(첨성관 지하)',
-          lat: 35.891497, lng: 128.61487, openHours: '영업시간 확인 중',
+          lat: 35.88698254, lng: 128.60952753, openHours: '영업시간 확인 중',
           photo: 'img/cafes/cafe-2.jpg' },    // TODO: 영업시간 (카카오맵에 없어 위도·경도는 OSM 첨성관 건물 중심)
         { id: 3, ownerId: 3, name: '할리스 쿱카페 크누라운지점', area: 'campus', locationText: '크누라운지',
           lat: 35.88909757, lng: 128.61432278, openHours: '영업시간 확인 중',
