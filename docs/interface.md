@@ -198,4 +198,4 @@
 | 마이 `mypage.html` | `Auth.getCurrentUser`, `Account.getFavorites`, `Reviews.getMyReviews`, `Reviews.deleteReview`, `Account.logout` |
 | 사장 관리 `owner.html` | `Auth.getCurrentUser`, `Account.getMyCafe`, `Cafes.getCafe`, `Cafes.getMenuTypes`, `Cafes.getMapPins`, `Account.updateCafe`, `Account.updateLocation`, `Account.addMenu`, `Account.updatePrice`, `Account.updateMenu`, `Account.deleteMenu`, `Account.logout` |
 
-- 사장 계정은 자기 카페 관리만 합니다. 로그인하면 바로 `owner.html`로 가고, 손님용 화면(홈·검색·카페·메뉴·리뷰 쓰기·비교·추천·지도·마이)을 열면 `leaveIfOwner()`(`js/ui/common.js`)가 `owner.html`로 돌려보냅니다. 사장 관리 화면에는 하단 탭이 없고 오른쪽 위에 로그아웃 버튼이 있습니다.
+- 사장 계정은 자기 카페 관리만 합니다. 로그인하면 바로 `owner.html`로 가고, 손님용 화면(홈·검색·카페·메뉴·리뷰 쓰기·비교·추천·지도·마이)을 열면 `leaveIfOwner()`(`js/ui/common.js`)가 `owner.html`로 돌려보냅니다. 사장 관리 화면에는 하단 탭이 없고 오른쪽 위에 로그아웃 버튼이 있습니다. 화면은 '가게 정보'(이름·위치 설명·영업시간, 지도 위치) / '메뉴'(가격·이름·타입 수정, 삭제, 새 메뉴 추가) 탭 두 개로 나뉩니다(`owner.html#info`, `owner.html#menu`).

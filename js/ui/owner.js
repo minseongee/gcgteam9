@@ -1,4 +1,7 @@
-// 사장 관리 화면: 카페 정보 수정, 지도 위치 찍기, 메뉴 가격 변경, 메뉴 이름·타입 수정과 삭제, 새 메뉴 추가 (사장 계정만)
+// 사장 관리 화면(사장 홈): 탭 두 개로 나눈다 (사장 계정만)
+//   - '가게 정보' 탭: 카페 정보 수정(이름·위치 설명·영업시간), 지도 위치 찍기
+//   - '메뉴' 탭: 메뉴 가격 변경, 메뉴 이름·타입 수정과 삭제, 새 메뉴 추가
+//   지금 탭은 주소 끝(#info / #menu)에 남겨, 새로고침해도 같은 탭이 열린다
 // 사장은 이 화면만 쓴다: 손님용 화면은 leaveIfOwner로 여기로 돌아오므로 하단 탭·뒤로 버튼 없이 로그아웃만 둔다
 // 부르는 기능 함수: Auth.getCurrentUser, Account.getMyCafe, Cafes.getCafe, Cafes.getMenuTypes, Cafes.getMapPins,
 //                   Account.updateCafe, Account.updateLocation, Account.updatePrice, Account.updateMenu,
@@ -36,9 +39,9 @@
     }
 
     // 역할: 카페 정보 입력칸(이름·위치 설명·영업시간)과 저장 버튼을 그린다
-    // 입력: 없음
+    // 입력: parent - 그릴 자리 ('가게 정보' 탭)
     // 출력: 없음
-    function renderCafeInfo() {
+    function renderCafeInfo(parent) {
         const section = el('section', 'section');
         section.appendChild(el('h2', 'owner-title', '카페 정보'));
         const name = makeField('카페 이름', 'text', cafe.name, '');
@@ -65,14 +68,15 @@
             }
         });
         section.appendChild(save);
-        app.appendChild(section);
+        parent.appendChild(section);
     }
 
     // 역할: 지도 위치 칸을 그린다. 지도를 누르면 그 자리로 핀이 옮겨지고(아직 저장 안 함),
     //       '위치 저장'을 눌러야 Account.updateLocation으로 저장한다. '되돌리기'는 저장된 자리로 핀을 돌려놓는다
-    // 입력: 없음
-    // 출력: 없음
-    function renderLocation() {
+    // 입력: parent - 그릴 자리 ('가게 정보' 탭)
+    // 출력: 지도를 저장된 핀(없으면 가운데)으로 스크롤하는 함수. 탭이 숨겨져 있으면 크기를 못 재므로
+    //       탭을 열 때 다시 부른다 (처음 한 번만 옮김)
+    function renderLocation(parent) {
         const section = el('section', 'section');
         section.appendChild(el('h2', 'owner-title', '지도 위치'));
         const hint = el('p', 'muted small', '지도에서 카페 자리를 누른 뒤 위치 저장을 눌러 주세요.');
@@ -112,7 +116,7 @@
         actions.appendChild(undo);
         actions.appendChild(save);
         section.appendChild(actions);
-        app.appendChild(section);
+        parent.appendChild(section);
 
         // 역할: 핀을 draft 자리에 놓고, 저장된 자리와 다를 때만 버튼을 켠다
         // 입력: 없음
@@ -168,14 +172,22 @@
             undo.disabled = true;
         });
         // 지도가 열리면 저장된 핀(없으면 지도 가운데)이 먼저 보이게 스크롤을 옮긴다
-        image.addEventListener('load', function () {
+        // 그림을 다 불러왔고 탭이 보일 때만 옮길 수 있으므로, 그림을 불러왔을 때와 탭을 열 때 둘 다 부른다
+        let centered = false;
+        function centerMap() {
+            if (centered || !image.complete || image.naturalWidth === 0 || scroller.clientWidth === 0) {
+                return;
+            }
             const x = saved === null ? 50 : saved.x;
             const y = saved === null ? 50 : saved.y;
             scroller.scrollLeft = canvas.offsetWidth * x / 100 - scroller.clientWidth / 2;
             scroller.scrollTop = canvas.offsetHeight * y / 100 - scroller.clientHeight / 2;
-        });
+            centered = true;
+        }
+        image.addEventListener('load', centerMap);
         image.src = MAP_IMAGE;
         showPin();
+        return centerMap;
     }
 
     // 역할: 메뉴 타입 고르는 select를 만든다 (메뉴 추가 폼, 메뉴 수정 칸에서 같이 씀)
@@ -322,9 +334,9 @@
     }
 
     // 역할: 새 메뉴 추가 폼(이름, 타입, 가격, 옵션)을 그린다
-    // 입력: 없음
+    // 입력: parent - 그릴 자리 ('메뉴' 탭)
     // 출력: 없음
-    function renderAddForm() {
+    function renderAddForm(parent) {
         const section = el('section', 'section owner-add');
         section.appendChild(el('h2', 'owner-title', '새 메뉴 추가'));
         const name = makeField('메뉴 이름', 'text', '', '예: 바닐라 라떼');
@@ -364,7 +376,55 @@
             }
         });
         section.appendChild(add);
-        app.appendChild(section);
+        parent.appendChild(section);
+    }
+
+    // 역할: '가게 정보' / '메뉴' 탭 막대와 두 탭 자리를 만든다. 고른 탭은 주소 끝(#info / #menu)에 남긴다
+    // 입력: onShowInfo - '가게 정보' 탭이 보일 때마다 부를 함수 (지도 스크롤 맞추기)
+    // 출력: { info, menu } 두 탭 자리 요소
+    function renderTabs(onShowInfo) {
+        const tabs = el('div', 'underline-tabs');
+        const panels = {
+            info: el('div', 'owner-panel'),
+            menu: el('div', 'owner-panel')
+        };
+        const items = [
+            { key: 'info', label: '가게 정보' },
+            { key: 'menu', label: '메뉴' }
+        ];
+        const buttons = [];
+        for (let i = 0; i < items.length; i++) {
+            const button = el('button', '', items[i].label);
+            button.type = 'button';
+            button.addEventListener('click', function () {
+                show(items[i].key);
+                // replace: 탭을 바꿀 때마다 '뒤로' 기록이 쌓이지 않게
+                location.replace('#' + items[i].key);
+            });
+            buttons.push(button);
+            tabs.appendChild(button);
+        }
+        app.appendChild(tabs);
+        app.appendChild(panels.info);
+        app.appendChild(panels.menu);
+
+        // 역할: 고른 탭만 보이게 하고 탭 버튼 강조를 맞춘다
+        // 입력: key - 'info' | 'menu'
+        // 출력: 없음
+        function show(key) {
+            for (let i = 0; i < items.length; i++) {
+                const selected = items[i].key === key;
+                buttons[i].classList.toggle('is-selected', selected);
+                buttons[i].setAttribute('aria-pressed', String(selected));
+                panels[items[i].key].hidden = !selected;
+            }
+            if (key === 'info') {
+                onShowInfo();
+            }
+        }
+
+        show(location.hash === '#menu' ? 'menu' : 'info');
+        return panels;
     }
 
     // 역할: 위쪽 바 오른쪽에 로그아웃 버튼을 붙인다 (사장은 마이 화면을 안 쓰므로 여기서 로그아웃)
@@ -382,7 +442,7 @@
         header.appendChild(actions);
     }
 
-    // 역할: 화면 전체를 그린다. 로그인 안 했으면 로그인 화면, 사장이 아니면 안내 후 홈으로
+    // 역할: 화면 전체(위쪽 바, 탭 두 개와 각 탭 내용)를 그린다. 로그인 안 했으면 로그인 화면, 사장이 아니면 안내 후 홈으로
     // 입력: 없음
     // 출력: 없음
     function render() {
@@ -401,8 +461,14 @@
         try {
             cafe = Account.getMyCafe();
             renderTitle();
-            renderCafeInfo();
-            renderLocation();
+            // 지도는 '가게 정보' 탭 안에 있으므로, 탭을 만든 뒤 그려진다. 그 전에 탭이 열리면 아무것도 안 함
+            let centerMap = function () {};
+            const panels = renderTabs(function () {
+                centerMap();
+            });
+            renderCafeInfo(panels.info);
+            centerMap = renderLocation(panels.info);
+            centerMap();
 
             const section = el('section', 'section');
             const head = el('div', 'row-between');
@@ -411,10 +477,10 @@
             section.appendChild(head);
             menuBox = el('div', '');
             section.appendChild(menuBox);
-            app.appendChild(section);
+            panels.menu.appendChild(section);
             renderMenus();
 
-            renderAddForm();
+            renderAddForm(panels.menu);
         } catch (e) {
             showError(e.message);
             app.appendChild(el('p', 'empty', e.message));

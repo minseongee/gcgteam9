@@ -1273,6 +1273,13 @@ a.cafe-card:focus-visible {
     background: var(--card);
 }
 
+/* 사장 관리: '가게 정보' / '메뉴' 탭 자리 (#app처럼 칸 사이를 띄움) */
+.owner-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
 /* 사장 관리: 지도 위치 고르기 (지도 화면과 같은 지도 상자를 조금 낮게)
    .map-scroll이 이 아래에 있어서 두 클래스를 같이 적어 우선하게 함 */
 .map-scroll.owner-map-scroll {
