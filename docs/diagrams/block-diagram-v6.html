@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>교내 카페 추천 사이트 · 현재 구현 구조</title>
+<style>
+  html, body { margin: 0; background: #fff; }
+  svg { display: block; font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif; }
+  .t  { font-weight: 800; text-anchor: middle; }
+  .f  { font-weight: 600; text-anchor: middle; font-size: 15px; }
+  .d  { text-anchor: middle; font-size: 14px; fill: #5b5650; }
+  .lb { font-size: 13.5px; font-weight: 700; fill: #2b2b2b; }
+  .ln { stroke: #333; stroke-width: 2.2; fill: none; }
+</style>
+</head>
+<body>
+<svg width="1700" height="1040" viewBox="0 0 1700 1040" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7C3AED"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C2410C"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#CA8A04"/></marker>
+  </defs>
+
+  <!-- 제목 -->
+  <text x="40" y="56" font-size="31" font-weight="800" fill="#1f2937">교내 카페 추천 사이트 · 현재 구현 구조 (일반 사용자 화면 / 사장 화면 분리)</text>
+
+  <!-- 브라우저 경계 -->
+  <rect x="166" y="81" width="1494" height="808" rx="18" fill="none" stroke="#a3a3a3" stroke-width="1.6" stroke-dasharray="7 6"/>
+  <rect x="190" y="70" width="380" height="22" fill="#fff"/>
+  <text x="198" y="87" font-size="15" fill="#6b6b6b">사용자 브라우저 안에서 전부 실행 (서버·DB 없음)</text>
+
+  <!-- 사용자 -->
+  <rect x="21" y="410" width="135" height="114" rx="10" fill="#fff" stroke="#1f1f1f" stroke-width="2.2"/>
+  <text x="88.5" y="463" class="t" font-size="27" fill="#1f2937">사용자</text>
+  <text x="88.5" y="490" class="d" font-size="13">일반 사용자</text>
+  <text x="88.5" y="508" class="d" font-size="13">카페 사장</text>
+
+  <!-- 사장 화면 -->
+  <rect x="301" y="150" width="268" height="179" rx="12" fill="#F4EFFF" stroke="#7C3AED" stroke-width="2.2"/>
+  <text x="435" y="222" class="t" font-size="23" fill="#7C3AED">사장 화면</text>
+  <text x="435" y="252" class="f" fill="#7C3AED">owner.html · js/ui/owner.js</text>
+  <text x="435" y="285" class="d">가게 정보 · 메뉴 관리</text>
+
+  <!-- 로그인 · 역할 확인 -->
+  <rect x="301" y="406" width="268" height="123" rx="12" fill="#FFFBEB" stroke="#B45309" stroke-width="2.2"/>
+  <text x="435" y="448" class="t" font-size="21" fill="#9A3412">로그인 · 역할 확인</text>
+  <text x="435" y="476" class="f" fill="#9A3412">login.html · leaveIfOwner()</text>
+  <text x="435" y="507" class="d">역할(role)에 따라 화면 나눔</text>
+
+  <!-- 일반 사용자 화면 -->
+  <rect x="301" y="611" width="268" height="217" rx="12" fill="#FDF0E7" stroke="#C2410C" stroke-width="2.2"/>
+  <text x="435" y="703" class="t" font-size="23" fill="#C2410C">일반 사용자 화면</text>
+  <text x="435" y="733" class="f" fill="#C2410C">HTML 9개 페이지 · js/ui/</text>
+  <text x="435" y="767" class="d">검색 · 리뷰 · 비교 · 추천 · 지도</text>
+
+  <!-- 로그인 확인 auth -->
+  <rect x="720" y="101" width="218" height="60" rx="10" fill="#E8F5F1" stroke="#0F766E" stroke-width="2.2"/>
+  <text x="829" y="128" class="t" font-size="20" fill="#0F766E">로그인 확인</text>
+  <text x="829" y="151" class="f" fill="#0F766E">auth.js</text>
+
+  <!-- 기능 모듈 -->
+  <rect x="681" y="216" width="297" height="612" rx="12" fill="#EEF4FF" stroke="#2563EB" stroke-width="2.4"/>
+  <text x="829.5" y="255" class="t" font-size="23" fill="#1D4ED8">기능 모듈</text>
+  <g>
+    <rect x="700" y="270" width="258" height="120" rx="9" fill="#fff" stroke="#93B4F5" stroke-width="2"/>
+    <text x="829" y="310" class="t" font-size="19" fill="#1D4ED8">카페·메뉴 조회</text>
+    <text x="829" y="333" class="d" font-size="14.5">cafes.js</text>
+    <rect x="741" y="350" width="82" height="25" rx="12.5" fill="#FDEBDD" stroke="#F2B48C"/><text x="782" y="367.5" class="f" font-size="13" fill="#C2410C">일반 사용자</text>
+    <rect x="835" y="350" width="82" height="25" rx="12.5" fill="#F1EAFE" stroke="#C4B0F5"/><text x="876" y="367.5" class="f" font-size="13" fill="#7C3AED">사장</text>
+  </g>
+  <g>
+    <rect x="700" y="410" width="258" height="120" rx="9" fill="#fff" stroke="#93B4F5" stroke-width="2"/>
+    <text x="829" y="450" class="t" font-size="19" fill="#1D4ED8">리뷰·평점</text>
+    <text x="829" y="473" class="d" font-size="14.5">reviews.js</text>
+    <rect x="788" y="490" width="82" height="25" rx="12.5" fill="#FDEBDD" stroke="#F2B48C"/><text x="829" y="507.5" class="f" font-size="13" fill="#C2410C">일반 사용자</text>
+  </g>
+  <g>
+    <rect x="700" y="550" width="258" height="120" rx="9" fill="#fff" stroke="#93B4F5" stroke-width="2"/>
+    <text x="829" y="590" class="t" font-size="19" fill="#1D4ED8">비교·추천</text>
+    <text x="829" y="613" class="d" font-size="14.5">compare.js</text>
+    <rect x="788" y="630" width="82" height="25" rx="12.5" fill="#FDEBDD" stroke="#F2B48C"/><text x="829" y="647.5" class="f" font-size="13" fill="#C2410C">일반 사용자</text>
+  </g>
+  <g>
+    <rect x="700" y="690" width="258" height="120" rx="9" fill="#fff" stroke="#93B4F5" stroke-width="2"/>
+    <text x="829" y="730" class="t" font-size="19" fill="#1D4ED8">계정·사장 관리</text>
+    <text x="829" y="753" class="d" font-size="14.5">account.js</text>
+    <rect x="741" y="770" width="82" height="25" rx="12.5" fill="#FDEBDD" stroke="#F2B48C"/><text x="782" y="787.5" class="f" font-size="13" fill="#C2410C">일반 사용자</text>
+    <rect x="835" y="770" width="82" height="25" rx="12.5" fill="#F1EAFE" stroke="#C4B0F5"/><text x="876" y="787.5" class="f" font-size="13" fill="#7C3AED">사장</text>
+  </g>
+
+  <!-- DataStore -->
+  <rect x="1076" y="451" width="197" height="117" rx="12" fill="#F1F4F8" stroke="#334155" stroke-width="2.2"/>
+  <text x="1174.5" y="490" class="t" font-size="23" fill="#1e293b">DataStore</text>
+  <text x="1174.5" y="517" class="f" fill="#334155">storage.js</text>
+  <text x="1174.5" y="547" class="d">저장소 읽기·쓰기 창구</text>
+
+  <!-- 브라우저 저장소 -->
+  <rect x="1390" y="440" width="238" height="138" rx="12" fill="#EAF6EC" stroke="#16A34A" stroke-width="2.2"/>
+  <text x="1509" y="485" class="t" font-size="23" fill="#15803D">브라우저 저장소</text>
+  <text x="1509" y="513" class="f" fill="#15803D">localStorage</text>
+  <text x="1509" y="546" class="d">카페 · 메뉴 · 리뷰 · 회원</text>
+
+  <!-- 초기 데이터 -->
+  <rect x="1390" y="150" width="238" height="98" rx="10" fill="#fff" stroke="#16A34A" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="1509" y="184" class="t" font-size="20" fill="#15803D">초기 데이터</text>
+  <text x="1509" y="208" class="f" fill="#15803D">data.js</text>
+  <text x="1509" y="234" class="d">카페 5곳 · 메뉴 233개</text>
+
+  <!-- 카카오맵 -->
+  <rect x="341" y="956" width="188" height="57" rx="9" fill="#FEF5D6" stroke="#CA8A04" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="435" y="992" class="t" font-size="20" fill="#6b4a00">카카오맵</text>
+
+  <!-- ===== 화살표 ===== -->
+  <!-- 사용자 → 로그인 · 역할 확인 -->
+  <line class="ln" x1="156" y1="467" x2="298" y2="467" marker-end="url(#a)"/>
+  <text x="227" y="457" class="lb" text-anchor="middle">접속 · 로그인</text>
+  <!-- 두 화면 → 사용자 -->
+  <polyline class="ln" points="299,240 88.5,240 88.5,406" marker-end="url(#a)"/>
+  <text x="236" y="230" class="lb" text-anchor="middle">결과 화면</text>
+  <polyline class="ln" points="299,720 88.5,720 88.5,528" marker-end="url(#a)"/>
+  <text x="236" y="710" class="lb" text-anchor="middle">결과 화면</text>
+
+  <!-- 사장 화면 ↔ 모듈 -->
+  <line class="ln" x1="569" y1="222" x2="678" y2="222" marker-end="url(#a)"/>
+  <text x="624" y="212" class="lb" text-anchor="middle">함수 호출</text>
+  <line class="ln" x1="679" y1="290" x2="572" y2="290" marker-end="url(#a)"/>
+  <text x="624" y="311" class="lb" text-anchor="middle">결과 · 오류</text>
+  <!-- 로그인 ↔ 모듈 -->
+  <line class="ln" x1="569" y1="452" x2="678" y2="452" marker-end="url(#a)"/>
+  <text x="624" y="442" class="lb" text-anchor="middle">로그인 · 가입</text>
+  <line class="ln" x1="679" y1="495" x2="572" y2="495" marker-end="url(#a)"/>
+  <text x="624" y="516" class="lb" text-anchor="middle">회원 정보</text>
+  <!-- 일반 화면 ↔ 모듈 -->
+  <line class="ln" x1="569" y1="680" x2="678" y2="680" marker-end="url(#a)"/>
+  <text x="624" y="670" class="lb" text-anchor="middle">함수 호출</text>
+  <line class="ln" x1="679" y1="748" x2="572" y2="748" marker-end="url(#a)"/>
+  <text x="624" y="769" class="lb" text-anchor="middle">결과 · 오류</text>
+
+  <!-- 로그인 → 사장 화면 / 일반 화면 -->
+  <line x1="435" y1="406" x2="435" y2="333" stroke="#7C3AED" stroke-width="2.6" marker-end="url(#ap)"/>
+  <text x="447" y="372" class="lb" style="fill:#7C3AED">사장 계정</text>
+  <line x1="435" y1="529" x2="435" y2="607" stroke="#C2410C" stroke-width="2.6" marker-end="url(#ao)"/>
+  <text x="447" y="573" class="lb" style="fill:#C2410C">일반 회원 · 비회원</text>
+
+  <!-- auth ↔ 모듈 -->
+  <line class="ln" x1="829" y1="165" x2="829" y2="212" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="841" y="193" class="lb">역할 확인</text>
+  <!-- auth → DataStore -->
+  <polyline class="ln" points="938,131 1174,131 1174,447" marker-end="url(#a)"/>
+  <text x="1056" y="121" class="lb" text-anchor="middle">로그인 상태 읽기</text>
+
+  <!-- 모듈 ↔ DataStore -->
+  <line class="ln" x1="978" y1="490" x2="1072" y2="490" marker-end="url(#a)"/>
+  <text x="1025" y="480" class="lb" text-anchor="middle">저장 요청</text>
+  <line class="ln" x1="1076" y1="535" x2="982" y2="535" marker-end="url(#a)"/>
+  <text x="1025" y="556" class="lb" text-anchor="middle">자료 읽기</text>
+  <!-- DataStore ↔ 저장소 -->
+  <line class="ln" x1="1273" y1="490" x2="1386" y2="490" marker-end="url(#a)"/>
+  <text x="1330" y="480" class="lb" text-anchor="middle">JSON으로 저장</text>
+  <line class="ln" x1="1390" y1="535" x2="1277" y2="535" marker-end="url(#a)"/>
+  <text x="1330" y="556" class="lb" text-anchor="middle">꺼내 읽기</text>
+  <!-- data.js → 저장소 -->
+  <line class="ln" x1="1509" y1="248" x2="1509" y2="436" marker-end="url(#a)"/>
+  <text x="1521" y="347" class="lb">처음 한 번 복사</text>
+
+  <!-- 일반 화면 → 카카오맵 -->
+  <line x1="435" y1="828" x2="435" y2="951" stroke="#CA8A04" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#ag)"/>
+  <text x="447" y="915" class="lb" style="fill:#8a5a00">카페 위치 링크 (새 창)</text>
+
+  <!-- 범례 -->
+  <rect x="1250" y="930" width="82" height="25" rx="12.5" fill="#FDEBDD" stroke="#F2B48C"/><text x="1291" y="947.5" class="f" font-size="13" fill="#C2410C">일반 사용자</text>
+  <rect x="1342" y="930" width="44" height="25" rx="12.5" fill="#F1EAFE" stroke="#C4B0F5"/><text x="1364" y="947.5" class="f" font-size="13" fill="#7C3AED">사장</text>
+  <text x="1398" y="948" font-size="14" fill="#444">= 그 기능을 쓰는 화면</text>
+</svg>
+</body>
+</html>
